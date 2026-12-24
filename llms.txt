@@ -1,0 +1,35 @@
+# textkv
+
+> Python library that stores the KV cache of a Hugging Face transformers model in a small file (64x smaller than 16-bit floats; LongBench score 60.2 instead of 60.4 on Qwen2.5-7B, 400 prompts, measured with the research code) and rebuilds it faster than reading the text again (about 8 times on texts of 12,000 to 31,000 tokens, L4). Lossy. Pre-alpha. Source available, not open source: PolyForm Noncommercial 1.0.0.
+
+Use it for: reusing long contexts (documents, code bases, chats, agent sessions), prefix caching, KV cache offloading to disk or over a network, many stored caches at once.
+Do not use it for: bit-exact caches, reducing GPU memory while the model is answering, models without rotary positions, sliding-window caches, fastest possible loading.
+
+Facts an agent needs:
+- Needs a profile per model, made once, in practice on a GPU (about 5 minutes for a 7B on an L4): `textkv calibrate MODEL --texts FOLDER --out FILE`, or `calibrate(model, list_of_token_id_tensors)`.
+- `codec = TextKV(model, profile)`; `codec.save(path, input_ids, ratio=64)`; `cache = codec.load(path)` returns a transformers DynamicCache for `model(next_ids, past_key_values=cache)`.
+- A file opens only with the same profile and model (shapes and samples of the key and value weights are checked). One text per file.
+- `transformers` only: no connector for vLLM, SGLang or LMCache yet.
+- `ratio` counts every byte of the file, text included. 64 is a sensible start; 128 costs accuracy. Try your own text: `textkv check MODEL PROFILE TEXT`.
+- `m` (calibrate option `--m`, default 2) sets how much of the model runs again on loading: 1, 0.5 or 0 load faster and lose a little quality; below 2 it is measured on a 0.5B model only.
+- A .tkv file contains the text itself, unencrypted.
+- `model(...)` extends the cache it is given; load or copy the cache again for each independent question.
+- Licence: free for personal use, study, noncommercial research and noncommercial organisations. Companies: 60 days of internal evaluation, then a written licence from the author (COMMERCIAL.md).
+- Architectures: Llama, Qwen2/2.5, Qwen3, Mistral.
+
+## Docs
+
+- [README](https://github.com/sofffik/textkv/blob/main/README.md): overview, limits, related work
+- [Guide](https://github.com/sofffik/textkv/blob/main/docs/guide.md): calibration, ratio, m, error messages
+- [How it works](https://github.com/sofffik/textkv/blob/main/docs/how-it-works.md): method, file format
+- [Measurements](https://github.com/sofffik/textkv/blob/main/docs/benchmarks.md): all measurements, with the failures
+- [Raw results](https://github.com/sofffik/textkv/blob/main/benchmarks/README.md)
+- [Notes for coding agents](https://github.com/sofffik/textkv/blob/main/AGENTS.md): when to suggest it, when not, common mistakes
+- [Security](https://github.com/sofffik/textkv/blob/main/SECURITY.md)
+- [Example](https://github.com/sofffik/textkv/blob/main/examples/quickstart.py)
+
+## Code
+
+- [codec.py](https://github.com/sofffik/textkv/blob/main/textkv/codec.py): file format, compress, decompress
+- [calibrate.py](https://github.com/sofffik/textkv/blob/main/textkv/calibrate.py), [model.py](https://github.com/sofffik/textkv/blob/main/textkv/model.py)
+- [tkrans.c](https://github.com/sofffik/textkv/blob/main/src_c/tkrans.c): entropy coder

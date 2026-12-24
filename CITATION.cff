@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: "textkv: KV cache compression for self-hosted LLMs, predicted from the text"
+type: software
+authors:
+  - family-names: Budman
+    given-names: Sofia
+version: 0.0.1
+license: PolyForm-Noncommercial-1.0.0
+repository-code: "https://github.com/sofffik/textkv"
+keywords: ["kv cache compression", "llm inference", "long context", "prefix caching"]
