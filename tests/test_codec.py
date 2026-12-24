@@ -47,9 +47,9 @@ def test_first_layers_and_half_precision():              # every m, and the 16-b
     for m in (0, 0.5, 1, 1.5, 2):
         p = calibrate(net, X, m=m, sens_texts=1, answer=4, verbose=lambda *a: None)
         for half in (torch.float32, torch.float16):
-            c = TextKV(net, p, half); y = c.decompress(c.compress(x, 10)); E[m, half] = sum(float(((getattr(y.layers[i], a) - getattr(ref.layers[i], a)) ** 2).mean() / (getattr(ref.layers[i], a) ** 2).mean()) for i in range(5) for a in ("keys", "values")) / 10
+            c = TextKV(net, p, half); own = c.compress(x, 10); assert len(own) <= c.raw_bytes(400) / 10; blob = own if half == torch.float32 else blob; y = c.decompress(blob); E[m, half] = sum(float(((getattr(y.layers[i], a) - getattr(ref.layers[i], a)) ** 2).mean() / (getattr(ref.layers[i], a) ** 2).mean()) for i in range(5) for a in ("keys", "values")) / 10
             for i in range(int(m) + 1): assert torch.allclose(y.layers[i].keys, ref.layers[i].keys, atol=1e-5)
-        assert abs(E[m, torch.float16] / E[m, torch.float32] - 1) < 0.1, E
+        assert abs(E[m, torch.float16] / E[m, torch.float32] - 1) < 0.1, E                 # the same file read in both: two files may keep one direction more or less
     assert refused(calibrate, net, X, m=0.7) and refused(calibrate, net, X, m=4) and refused(calibrate, net, X, m=-1)
     big = MODELS["llama"]().eval(); big.model.layers[1].input_layernorm.weight.data *= 3e4; p = calibrate(big, X, m=1, sens_texts=1, answer=4, verbose=lambda *a: None)      # written in 32 bits, not readable in 16: an error, no broken cache
     b = TextKV(big, p, torch.float32).compress(x, 10); TextKV(big, p, torch.float32).decompress(b)

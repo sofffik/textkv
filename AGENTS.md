@@ -65,7 +65,7 @@ Only the new tokens go into `model(...)`. A complete program: `examples/quicksta
 - Measured with the **package**, same model, L4, 6 books of 11,700 to 31,200 tokens: loading 7.3 to 9.1 times
   faster than reading (second of two loads, from main memory).
 - Only this model was tested at full size. "Better than EmbedKV" holds only against our own copy of it.
-- Details and failures: `docs/benchmarks.md`.
+- Details and failures: `docs/benchmarks.md`. Common questions: `docs/faq.md`. What was tested where: `docs/use-cases.md`.
 
 ## Work on the code
 

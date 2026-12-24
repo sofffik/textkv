@@ -1,5 +1,7 @@
 # How it works
 
+The formulas behind every step are in [the mathematics](mathematics.md).
+
 ## The idea
 
 The KV cache is a function of the text and the model, and whoever loads the cache has the model. So a file only needs the text and

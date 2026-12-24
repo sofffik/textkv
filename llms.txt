@@ -26,7 +26,8 @@ Facts an agent needs:
 - [Raw results](https://github.com/sofffik/textkv/blob/main/benchmarks/README.md)
 - [Notes for coding agents](https://github.com/sofffik/textkv/blob/main/AGENTS.md): when to suggest it, when not, common mistakes
 - [Security](https://github.com/sofffik/textkv/blob/main/SECURITY.md)
-- [Example](https://github.com/sofffik/textkv/blob/main/examples/quickstart.py)
+- [Questions](https://github.com/sofffik/textkv/blob/main/docs/faq.md), [use cases](https://github.com/sofffik/textkv/blob/main/docs/use-cases.md), [mathematics](https://github.com/sofffik/textkv/blob/main/docs/mathematics.md)
+- [Examples](https://github.com/sofffik/textkv/blob/main/examples/README.md)
 
 ## Code
 

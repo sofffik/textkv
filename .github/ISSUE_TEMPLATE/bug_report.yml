@@ -1,0 +1,9 @@
+name: Bug report
+description: Something fails, is slow, or gives bad answers
+body:
+  - type: textarea
+    attributes: {label: What happened, description: The smallest example that shows it and the whole error message. For bad answers add the output of `textkv check`}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Versions, description: "textkv, PyTorch, transformers, Python, operating system, model, graphics card"}
+    validations: {required: true}

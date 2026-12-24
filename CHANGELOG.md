@@ -1,6 +1,8 @@
 # Changes
 
-## 0.0.1 (not released)
+## 0.0.1 - 2026-12-24
+
+First public version.
 
 - Compress and rebuild KV caches of Llama, Qwen2/2.5, Qwen3 and Mistral models.
 - Terminal commands `textkv calibrate`, `check` and `info`.

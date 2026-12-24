@@ -1,5 +1,10 @@
 # textkv: KV cache compression for self-hosted LLMs
 
+[![Licence: PolyForm Noncommercial](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-blue.svg)](LICENSE.md)
+[![tests](https://github.com/sofffik/textkv/actions/workflows/tests.yml/badge.svg)](https://github.com/sofffik/textkv/actions/workflows/tests.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![transformers: Qwen, Llama, Mistral](https://img.shields.io/badge/transformers-Qwen%20%7C%20Llama%20%7C%20Mistral-ee4c2c)
+
 Store the KV cache of a long text in a file **64 times smaller**, and get it back faster than reading the text again:
 about 8 times on texts of 12,000 to 31,000 tokens.
 For Hugging Face `transformers` models (Llama, Qwen2/2.5, Qwen3, Mistral) that you run yourself.
@@ -10,7 +15,7 @@ For Hugging Face `transformers` models (Llama, Qwen2/2.5, Qwen3, Mistral) that y
 - **Close to the original:** at 64x the LongBench score was 60.2 instead of 60.4 (400 prompts, measured with our research code). It is **lossy**, not bit-exact.
 - **Simple to use:** what comes back is a normal `transformers` `DynamicCache`. No CUDA toolkit is needed.
 
-[Guide](docs/guide.md) · [How it works](docs/how-it-works.md) · [Measurements](docs/benchmarks.md) · [Example](examples/quickstart.py) · [Changes](CHANGELOG.md)
+[Guide](docs/guide.md) · [Examples](examples/README.md) · [Use cases](docs/use-cases.md) · [Questions](docs/faq.md) · [How it works](docs/how-it-works.md) · [Mathematics](docs/mathematics.md) · [Measurements](docs/benchmarks.md) · [Changes](CHANGELOG.md)
 
 ## How it works
 
@@ -53,9 +58,14 @@ where reading takes 0.96 s (arXiv 2612.30841, 31.5K tokens, one B200).
 ## Install
 
 ```bash
+pip install git+https://github.com/sofffik/textkv
+```
+
+Check it with a tiny random model, without a download and without a GPU:
+
+```bash
 git clone https://github.com/sofffik/textkv
-cd textkv
-pip install .
+python textkv/examples/minimal.py
 ```
 
 Python 3.10+, `torch` 2.6+, `transformers` 4.56+; the tests were run with Python 3.12, `torch` 2.15, `transformers` 5.25 on Windows and with Python 3.13,
@@ -151,7 +161,8 @@ If you use textkv in your work, please name it and link here:
 
 For papers there is a [CITATION.cff](CITATION.cff); GitHub shows it as "Cite this repository".
 
-Author: Sofia Budman ([github.com/sofffik](https://github.com/sofffik)). Built with AI coding agents under my direction. Design, research questions
+Author: Sofia Budman ([github.com/sofffik](https://github.com/sofffik)). Related: [mlcodec](https://github.com/sofffik/mlcodec) for model weights and checkpoints,
+[mlcodec-versions](https://github.com/sofffik/mlcodec-versions) for several fine-tunes on one card. Built with AI coding agents under my direction. Design, research questions
 and validation are mine.
 
 ## Licence
