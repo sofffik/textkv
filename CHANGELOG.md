@@ -1,5 +1,11 @@
 # Changes
 
+## 0.0.2 - 2026-12-30
+
+- Published on PyPI: `pip install textkv`, with ready packages for Linux, macOS and 64-bit Windows.
+- Fixed: a library built with Zig, as always on Windows, used every instruction of the processor that built it and could stop with an illegal instruction on
+  another computer.
+
 ## 0.0.1 - 2026-12-24
 
 First public version.

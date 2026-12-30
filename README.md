@@ -62,7 +62,7 @@ where reading takes 0.96 s (arXiv 2612.30841, 31.5K tokens, one B200).
 ## Install
 
 ```bash
-pip install git+https://github.com/sofffik/textkv
+pip install textkv
 ```
 
 Check it with a tiny random model, without a download and without a GPU:
@@ -73,8 +73,8 @@ python textkv/examples/minimal.py
 ```
 
 Python 3.10+, `torch` 2.6+, `transformers` 4.56+; the tests were run with Python 3.12, `torch` 2.15, `transformers` 5.25 on Windows and with Python 3.13,
-`torch` 2.16, `transformers` 5.27.1 on Linux. Linux and macOS need a
-C compiler (clang or gcc). On Windows `ziglang` is downloaded for the build, which can take several minutes. Also on Windows, install a
+`torch` 2.16, `transformers` 5.27.1 on Linux. Ready packages for Linux (x86-64 and ARM64), macOS and 64-bit Windows
+need no compiler; elsewhere the package is built from source with clang or gcc. On Windows, install a
 CUDA build of `torch` first ([pytorch.org](https://pytorch.org)): the default Windows build has no GPU support.
 
 ## Use

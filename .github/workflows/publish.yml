@@ -1,0 +1,124 @@
+name: publish
+
+# A tag v* builds, tests and uploads to PyPI. A run by hand only builds and tests. PyPI accepts the upload only from the
+# environment `pypi` of this repository, through trusted publishing; no token is stored here.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  sdist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: build the source distribution
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --sdist
+          python -m twine check dist/*
+      - name: the tag must name the version of the package
+        if: startsWith(github.ref, 'refs/tags/')
+        run: ls dist/*-"${GITHUB_REF_NAME#v}".tar.gz
+      - name: install from the source package and test it, away from the sources
+        run: |
+          python -m venv /tmp/v
+          . /tmp/v/bin/activate
+          python -m pip install --upgrade pip
+          sdist="$PWD/$(ls dist/*.tar.gz)"
+          cp -r . /tmp/check
+          cd /tmp/check
+          rm -rf textkv build_lib.py setup.py src_c
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "$sdist"
+          python examples/minimal.py
+          textkv --help
+          for t in tests/test_*.py; do [ "$t" = tests/test_examples.py ] || python "$t"; done
+          cd "$GITHUB_WORKSPACE" && python build_lib.py && python tests/test_examples.py    # this one reads the sources of the checkout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-sdist
+          path: dist/*
+
+  wheels:
+    name: wheel-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-latest]
+    env:
+      CIBW_BUILD: "cp312-*"
+      CIBW_SKIP: "*musllinux*"
+      CIBW_ARCHS: native
+      CIBW_TEST_SKIP: "*"      # the dependencies are large; the built library is loaded in the next step
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: build the wheels
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "cibuildwheel==2.*"
+          python -m cibuildwheel --output-dir wheelhouse
+      - name: every library of the installed wheel loads
+        shell: bash
+        run: |
+          python -m pip install --no-deps wheelhouse/**.whl
+          cp .github/load_libraries.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          python load_libraries.py textkv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-wheel-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  no-avx512:
+    needs: wheels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-wheel-*
+          path: artifacts
+          merge-multiple: true
+      - name: no x86-64 library may need AVX-512
+        run: |
+          set -e
+          for w in artifacts/*win_amd64.whl artifacts/*x86_64.manylinux*.whl; do
+            d=$(mktemp -d); unzip -q "$w" -d "$d"
+            for f in $(find "$d" -name '*.dll' -o -name '*.so'); do
+              objdump -d "$f" > dis.txt; test "$(wc -l < dis.txt)" -gt 100
+              if grep -qE '%zmm|%k[1-7]' dis.txt; then echo "$(basename "$w") $(basename "$f"): AVX-512 found"; exit 1; fi
+              echo "$(basename "$w") $(basename "$f"): ok"
+            done
+          done
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [sdist, wheels, no-avx512]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - run: ls -la dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
