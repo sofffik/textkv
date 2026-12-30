@@ -19,7 +19,7 @@ Not a fit:
 ## Install
 
 ```sh
-pip install textkv
+pip install git+https://github.com/sofffik/textkv
 ```
 
 Python 3.10+, `torch` 2.6+, `transformers` 4.56+. Linux and macOS need clang or gcc.

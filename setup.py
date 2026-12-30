@@ -14,6 +14,10 @@ def pypi_readme():
         version = re.search(r'^__version__ = [\'"]([^\'"]+)', f.read(), re.M).group(1)
     with open(os.path.join(HERE, 'README.md'), encoding='utf-8') as f:
         text = f.read()
+    text = re.sub(r' @ git\+https://github\.com/sofffik/textkv', '', text)     # on PyPI the package is installed by name
+    text = re.sub(r'"?git\+https://github\.com/sofffik/textkv"?', 'textkv', text)
+    text = text.replace('Linux and macOS need a\nC compiler (clang or gcc). On Windows `ziglang` is downloaded for the build, which can take several minutes. Also on Windows,',
+                        'Ready packages for Linux (x86-64 and ARM64), macOS and 64-bit Windows\nneed no compiler; elsewhere the package is built from source with clang or gcc. On Windows,')
     page = 'https://github.com/sofffik/textkv/blob/v%s/' % version
     raw = 'https://raw.githubusercontent.com/sofffik/textkv/v%s/' % version
     text = re.sub(r'(src=|srcset=)"(?!https?:)', lambda m: m.group(1) + '"' + raw, text)
