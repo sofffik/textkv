@@ -7,6 +7,10 @@ that you pass to `model(new_tokens, past_key_values=cache)`. Step by step: [guid
 ### How big is the KV cache of a 7B model, and how small does it get?
 Qwen2.5-7B needs about 57 KB per token in 16-bit floats: 1.79 GB for a text of 31,000 tokens. At a ratio of 64 the file has 27.9 MB, the text included.
 
+### Does it make the context window longer?
+No. The model accepts as many tokens as before. What gets smaller is the file that keeps the model's notes about a text it has already read. The number of tokens stays the same, and before
+an answer the cache is rebuilt in full, so GPU memory during the answer stays the same too.
+
 ### Is it lossless?
 No. What comes back is close to the original cache, not equal to it. At 64x the LongBench score of Qwen2.5-7B was 60.2 instead of 60.4 (400 prompts, research code). At 128x it was 58.7,
 and one prompt in ten changes much more than the median. If the answer must be identical, keep the full cache.

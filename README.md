@@ -5,13 +5,17 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![transformers: Qwen, Llama, Mistral](https://img.shields.io/badge/transformers-Qwen%20%7C%20Llama%20%7C%20Mistral-ee4c2c)
 
-Store the KV cache of a long text in a file **64 times smaller**, and get it back faster than reading the text again:
-about 8 times on texts of 12,000 to 31,000 tokens.
+A language model that has read a long text keeps notes about every word, the **KV cache**. textkv stores these notes in a file **64 times smaller**,
+so the model can return to the text about 8 times faster than by reading it again (texts of 12,000 to 31,000 tokens).
+
+It does **not** make the context window longer, and it does not save GPU memory while the model answers.
+
 For Hugging Face `transformers` models (Llama, Qwen2/2.5, Qwen3, Mistral) that you run yourself.
 
 > **Pre-alpha.** Measured at full size on one model, Qwen2.5-7B-Instruct. A second model family (Llama 3.1 8B) is planned.
 
 - **Small:** a 31,000-token text on Qwen2.5-7B takes 1.79 GB as a cache in memory and 27.9 MB as a textkv file, text included.
+  A 1 TB disk would hold about 35,800 such texts instead of 558 (calculated).
 - **Close to the original:** at 64x the LongBench score was 60.2 instead of 60.4 (400 prompts, measured with our research code). It is **lossy**, not bit-exact.
 - **Simple to use:** what comes back is a normal `transformers` `DynamicCache`. No CUDA toolkit is needed.
 
@@ -124,6 +128,9 @@ More, with the failures, in [docs/benchmarks.md](docs/benchmarks.md); raw rows a
 | LongBench score, 400 prompts | 60.4 | 60.2 | 58.7 |
 | Change of the next-word probabilities (median KL), LongBench | 0 | 0.013 | 0.029 |
 | The same on 60 plain texts | 0 | 0.020 | 0.044 |
+
+**KL** (Kullback-Leibler divergence) says how much the model's probabilities for the next word differ from those with the uncompressed cache. 0 means no
+difference; lower is better.
 
 - **128x costs accuracy**, mostly on HotpotQA and 2WikiMQA, whose questions combine several facts. We noticed this on the first 120 prompts and looked again on the
   280 new ones: 4.2 points lower on these two tasks (95 % interval 0.1 to 9.1, 70 prompts), no loss on the other six. Start with 64x and run `textkv check` on your own text.
